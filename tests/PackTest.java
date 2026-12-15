@@ -42,8 +42,11 @@ public final class PackTest {
         require(pack.equals(HorizonPack.prepare(root,List.of(mod))), "Pack must be reused");
         var javaPack = new ResourcePackJavaEdition(pack.toFile());
         try (var files = Files.walk(pack)) {
-            require(files.filter(Files::isRegularFile).count()==6,"Only two states, two models, one PNG and the marker");
+            require(files.filter(Files::isRegularFile).count()==7,"Two states, two models, one PNG, a generated template and a marker");
         }
+        String template = Files.readString(pack.resolve("materials/minecraft/templates/horizon.json"));
+        require(template.contains("\"selection\":[\"midnight_demo:*\"]") && template.contains("UsdPreviewSurface"),
+                "The generated material must only target the mod's textures");
         for (String name : List.of("lamp","tile")) {
             require(javaPack.getResource("midnight_demo:"+name,"blockstates","assets",".json").isFile(),name);
             require(javaPack.getModelHandler("midnight_demo:block/"+name)!=null,"Missing model " + name);

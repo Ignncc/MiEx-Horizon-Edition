@@ -57,6 +57,7 @@ public final class ExportTest {
         require(Files.size(Path.of("demo.usd"))>0, "Empty USD");
         String texture = "assets/midnight_demo/textures/block/tile.png";
         String materials = Files.readString(Path.of("demo_materials.usd"));
+        require(materials.contains("UsdPreviewSurface"), "Missing universal USD surface");
         require(materials.contains(texture),"USD material does not reference " + texture);
         var counts = Pattern.compile("faceVertexCounts\\s*=\\s*\\[([^]]*)\\]");
         int faces = 0;

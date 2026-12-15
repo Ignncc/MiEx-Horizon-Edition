@@ -46,10 +46,8 @@ jobs:
               done
               return 1
             }
-            fetch_blender blender-5.0.1.sha256
             fetch_blender "$archive"
-            grep -F "$archive" blender-5.0.1.sha256 | sha256sum --check -
-            sha256sum "$archive"
+            echo "8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09  $archive" | sha256sum --check -
             tar -xf "$archive"
           )
           "$RUNNER_TEMP/blender-5.0.1-linux-x64/blender" -b --factory-startup -t 2 --python-exit-code 1 --python tests/blender_demo.py

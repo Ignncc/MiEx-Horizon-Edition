@@ -18,6 +18,7 @@ final class HorizonPack implements HmodScanner.AssetSink {
     private static final String MARKER = ".miex-horizon";
     private final Path stage;
     private final Map<String,String> parents = new HashMap<>();
+    private final Set<String> textureNamespaces = new TreeSet<>();
     private final SortedMap<String,String> hashes = new TreeMap<>();
     private long budget = 256L * 1024 * 1024;
     private int states;
@@ -74,6 +75,7 @@ final class HorizonPack implements HmodScanner.AssetSink {
             }
             if (builder.states == 0) throw new IOException("No static blockstates found in the enabled mods.");
             checkChains(builder.parents);
+            builder.writePreviewSurface();
             return builder.publish(root);
         } finally {
             if (Files.exists(stage, LinkOption.NOFOLLOW_LINKS)) {
@@ -91,6 +93,7 @@ final class HorizonPack implements HmodScanner.AssetSink {
         Path file = stage.resolve(path).normalize();
         if (!file.startsWith(stage)) throw new IOException("Invalid path: " + path);
         if (kind == TEXTURE) {
+            textureNamespaces.add(id.substring(0,id.indexOf(':')));
             var header = ByteBuffer.wrap(data);
             if (header.getInt(16)>4096 || header.getInt(20)>4096)
                 throw new IOException(path + ": PNG larger than 4096 pixels per side.");
@@ -120,6 +123,27 @@ final class HorizonPack implements HmodScanner.AssetSink {
         }
         Files.createDirectories(file.getParent());
         Files.write(file, data, StandardOpenOption.CREATE_NEW);
+        hashes.put(path, hash(data));
+    }
+
+    // The default MaterialX-only surface can leave an empty Blender material on USD import.
+    // Use MiEx's own Preview Surface template for the imported namespaces only.
+    private void writePreviewSurface() throws IOException {
+        if (textureNamespaces.isEmpty()) return;
+        String bundled = "/default_data/UsdPreviewSurface/materials/minecraft/templates/base.json";
+        JsonObject template;
+        try (var stream = HorizonPack.class.getResourceAsStream(bundled)) {
+            if (stream == null) throw new IOException("Missing bundled USD Preview Surface template");
+            template = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+        var selection = new JsonArray();
+        for (String ns : textureNamespaces) selection.add(ns + ":*");
+        template.add("selection",selection);
+        String path = "materials/minecraft/templates/horizon.json";
+        Path file = stage.resolve(path);
+        byte[] data = template.toString().getBytes(StandardCharsets.UTF_8);
+        Files.createDirectories(file.getParent());
+        Files.write(file,data,StandardOpenOption.CREATE_NEW);
         hashes.put(path, hash(data));
     }
 
