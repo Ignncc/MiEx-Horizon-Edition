@@ -37,6 +37,7 @@ import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.List;
 
+import nl.bramstout.mcworldexporter.parallel.Async.AsyncGroup;
 import nl.bramstout.mcworldexporter.resourcepack.ResourcePackSource;
 import nl.bramstout.mcworldexporter.world.World;
 
@@ -102,6 +103,24 @@ public class LauncherSaveDir extends Launcher{
 	@Override
 	public boolean ownsWorld(File worldFolder) {
 		return worldFolder.getAbsolutePath().startsWith(path.getAbsolutePath());
+	}
+
+	@Override
+	public void getAllResourcePackSources(ResourcePackSourceCollector collector, AsyncGroup asyncGroup) {}
+
+	@Override
+	public boolean hasVersions() {
+		return false;
+	}
+
+	@Override
+	public boolean hasSaves() {
+		return true;
+	}
+
+	@Override
+	public boolean hasResourcePacks() {
+		return false;
 	}
 
 }
