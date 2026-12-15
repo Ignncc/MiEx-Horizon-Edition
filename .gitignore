@@ -22,3 +22,7 @@
 hs_err_pid*
 replay_pid*
 *.pyc
+
+# Horizon Edition builds
+/build/
+/dist/
