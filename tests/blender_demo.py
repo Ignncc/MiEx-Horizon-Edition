@@ -1,9 +1,22 @@
 """Import the actual exported USD using Blender's own importer in background mode."""
 from pathlib import Path
+import sys
 import bpy
 
 scene = Path("build/horizon/isolated/demo.usd").resolve()
 bpy.ops.wm.read_factory_settings(use_empty=True)
+with_hook = "--check-closest" in sys.argv
+if with_hook:
+    sys.path.insert(0,str(Path("extras/Blender").resolve()))
+    import MiExHorizonClosest as addon
+    addon.register()
+    untouched = bpy.data.materials.new("Existing material")
+    untouched.use_nodes = True
+    old_node = untouched.node_tree.nodes.new("ShaderNodeTexImage")
+    old_node.image = bpy.data.images.load(str(next((scene.parent/"resources").glob(
+        "Horizon_*/assets/midnight_demo/textures/block/tile.png"))))
+    old_node.interpolation = "Linear"
+    assert not addon._PACK_IMAGE.search("/resources/base_resource_pack/assets/minecraft/textures/block/stone.png")
 print("Blender", bpy.app.version_string, "importing", scene, flush=True)
 status = bpy.ops.wm.usd_import(filepath=str(scene), import_visible_only=False, scale=1/16)
 assert "FINISHED" in status, status
@@ -34,9 +47,15 @@ for obj in objects:
             if path.as_posix().endswith("assets/midnight_demo/textures/block/tile.png"):
                 assert path.is_file() and tuple(image.size)==(16,16)
                 assert node.outputs["Color"].is_linked
+                if with_hook:
+                    assert node.interpolation=="Closest", "Horizon pixel filter was not applied"
                 tiles.append(path)
 span = sorted(round(max(v[i] for v in vertices)-min(v[i] for v in vertices),4) for i in range(3))
 print("Blender world-space bounds", span)
 assert span==[1,1,5], "Wrong relative placement or scale"
 assert tiles, "Blender did not bind the shared demo PNG"
+if with_hook:
+    assert old_node.interpolation=="Linear", "Existing material was edited"
+    addon.unregister()
+    print("PASS Horizon Closest: new import only")
 print("PASS Blender USD import: two cubes, scale and separation, UVs and a connected 16x16 PNG")
