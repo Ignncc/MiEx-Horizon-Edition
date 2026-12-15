@@ -4,7 +4,8 @@
 
 - Se corrigió el paso del inventario de Horizon Mods al exportador. **Apply to MiEx** registra los estados de bloque, modelos y PNG de la selección y recarga los paquetes.
 - Se preservan los paquetes normales y las texturas usadas por exportaciones anteriores. Se comprueban rutas, referencias cíclicas y conflictos antes de activar la selección.
-- Prueba de regresión en GitHub Actions desde el panel de Swing hasta la salida USD con los dos bloques de Midnight Demo.
+- Plantilla UsdPreviewSurface para las texturas importadas y complemento opcional MiExHorizonClosest.py para mantener los píxeles nítidos.
+- Prueba de regresión en GitHub Actions desde el panel de Swing hasta la importación USD en Blender 5.0.1 con los dos bloques de Midnight Demo.
 - [Instalación y pasos para repetir la prueba](docs/beta-0.1.1.md).
 
 ## 0.1.0-beta · Inventario inicial

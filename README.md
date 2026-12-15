@@ -8,7 +8,7 @@ Instala Java 21 de 64 bits con escritorio, guarda el JAR en una carpeta propia y
 
 En la ventana principal abre **Horizon Mods → Import mods**, selecciona el archivo .hmod y pulsa **Apply to MiEx**. Espera el mensaje **Active pack**. Abre una copia del mundo Anvil y vuelve a exportar el área a un USD nuevo. Se admiten estados, modelos Java y texturas PNG estáticos compatibles. Conserva la carpeta resources junto a MiEx para mantener las rutas de las texturas.
 
-La prueba de integración utiliza los bloques lamp y tile de Midnight Demo. Falta comprobar mundos reales en Blender. Unique Materials, entidades de Horizon, registros dinámicos y regiones nativas siguen pendientes.
+La prueba de integración importa lamp y tile en Blender 5.0.1 mediante USD. El complemento opcional MiExHorizonClosest.py activa el filtrado de vecino más cercano para las texturas del paquete. Falta comprobar mundos reales en Blender. Unique Materials, entidades de Horizon, registros dinámicos y regiones nativas siguen pendientes.
 
 - [Instalación, instrucciones para Windows y limitaciones](docs/beta-0.1.1.md)
 - [Funcionamiento interno, compilación, ramas y pruebas](docs/arquitectura.md)

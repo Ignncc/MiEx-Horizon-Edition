@@ -36,7 +36,11 @@ ResourcePackJavaEdition ya implementa getBlockStateHandler, getModelHandler y ge
 
 El nombre Horizon_ seguido de 20 dígitos hexadecimales proviene del SHA-256 del inventario de rutas y hashes. La caché se compara byte a byte al reutilizarla. Se guardan las texturas anteriores porque los USD pueden referenciarlas. El panel reemplaza la selección activa de paquetes administrados y conserva el orden de los demás. ResourcePacks.setActiveResourcePacks actualiza los registros, el visor y la selección del exportador. No hace falta editar la región Anvil. Un recurso faltante en un paquete externo sigue dependiendo de los diagnósticos de MiEx.
 
-ChunkExporter.addFace recibe el nombre del bloque o el ID de la entidad y la textura resuelta. La identidad del futuro material debe conservar ambas cosas hasta el agrupamiento de mallas y la escritura USD. Mesh distingue texture de matTexture. Con Unique Materials activado habrá que incluir la identidad del recurso en la clave y mantener la reutilización entre instancias. El complemento de Blender en extras/Blender/BlenderAddon/MiExImport.py recorta las claves largas a 63 caracteres. Debe probarse el mapeo de nombres, incluidos dos puntos y colisiones, antes de prometer nombres idénticos. UV, transparencia, emisión y filtrado Closest se validarán en Blender con un mundo real.
+ChunkExporter.addFace recibe el nombre del bloque o el ID de la entidad y la textura resuelta. La identidad del futuro material debe conservar ambas cosas hasta el agrupamiento de mallas y la escritura USD. Mesh distingue texture de matTexture. Con Unique Materials activado habrá que incluir la identidad del recurso en la clave y mantener la reutilización entre instancias. El complemento de Blender en extras/Blender/BlenderAddon/MiExImport.py recorta las claves largas a 63 caracteres. Debe probarse el mapeo de nombres, incluidos dos puntos y colisiones, antes de prometer nombres idénticos. La validación de transparencias y emisión queda para pruebas con recursos reales.
+
+### Blender
+
+En Blender 5.0.1 se detectó una malla válida con un material vacío al importar el USD con la plantilla base MaterialX. La corrección usa la plantilla UsdPreviewSurface empaquetada en el JAR, con selección limitada a los espacios de nombres de las texturas del mod. Esta plantilla generada también forma parte del hash del paquete. El complemento opcional extras/Blender/MiExHorizonClosest.py utiliza [USDHook.on_import](https://docs.blender.org/api/5.0/bpy.types.USDHook.html) para recorrer los materiales de la importación y filtrar las rutas de PNG administradas. Las pruebas no utilizan el importador antiguo de MiEx.
 
 ## Interfaz
 
@@ -59,7 +63,7 @@ El flujo .github/workflows/horizon-beta.yml compila en Ubuntu y ejecuta una prue
 
 ## Pruebas de regresión
 
-PackTest comprueba la caché, los conflictos, la exclusión de WASM, la limpieza y el rechazo de referencias inválidas. En CI, tests/anvil_demo.py crea una región pequeña con los dos identificadores de la muestra y un padre cube_all mínimo. ExportTest importa el archivo por el panel Swing, acciona el botón, comprueba las dos posiciones, ejecuta Exporter.export y revisa las mallas, las UV, la ruta del PNG y la desactivación. Las instrucciones de ejecución en una carpeta aislada están en el workflow.
+PackTest comprueba la caché, los conflictos, la exclusión de WASM, la limpieza y el rechazo de referencias inválidas. En CI, tests/anvil_demo.py crea una región pequeña con los dos identificadores de la muestra y un padre cube_all mínimo. ExportTest importa el archivo por el panel Swing, acciona el botón, comprueba las dos posiciones, ejecuta Exporter.export y revisa las mallas, las UV, la ruta del PNG y la desactivación. Las instrucciones de ejecución en una carpeta aislada están en el workflow. En ramas de corrección y publicación y en la etiqueta beta, Actions comprueba el SHA-256 de Blender 5.0.1 para Linux y ejecuta tests/blender_demo.py con y sin el complemento. La prueba comprueba la cantidad de caras, las dimensiones del conjunto, los mapas UV, la imagen de 16 × 16 conectada y el filtrado opcional. Blender se descarga solo en CI.
 
 ## Evidencia local
 
@@ -78,4 +82,4 @@ La prueba externa de región se puede repetir con la muestra enlazada mediante e
 
     java -cp dist/MiEx-Horizon-Beta-0.1.1.jar tests/AnvilFixtureTest.java RUTA_AL_ARCHIVO_MCA
 
-Queda pendiente validar la exportación corregida con un guardado de usuario y comprobar las geometrías en Blender.
+Queda pendiente validar la exportación corregida con un guardado real de usuario y revisar manualmente el aspecto en Blender para Windows.
