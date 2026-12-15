@@ -1,3 +1,30 @@
+# MiEx – Horizon Edition
+
+Modificación no oficial de [MiEx, de Bram Stout Productions](https://github.com/BramStoutProductions/MiEx). Se conserva su licencia BSD de tres cláusulas. El código de esta edición parte de v2.0.0.experimental-34 y añade herramientas para analizar los mods .hmod de Horizon.
+
+## Beta 0.1
+
+Instala Java 21 de 64 bits con escritorio, guarda el JAR en una carpeta propia y ábrelo. La barra superior contiene Horizon Mods y el selector de tema. Midnight Blue está activado por defecto.
+
+**Esta beta todavía no exporta contenido personalizado de Horizon.** Permite comprobar los paquetes y compararlos con los metadatos de un mundo. Las capacidades de exportación originales de MiEx se mantienen en el código y requieren pruebas de regresión.
+
+- [Instalación, instrucciones para Windows y limitaciones](docs/beta-0.1.md)
+- [Funcionamiento interno, compilación, ramas y pruebas](docs/arquitectura.md)
+- [Historial de cambios](CHANGELOG.md)
+- [Licencia](LICENSE)
+
+Para compilar desde el código se necesita JDK 21 y Python 3.9 o posterior. Ejecuta el comando siguiente desde la raíz.
+
+    python3 tools/build.py
+
+El paquete ejecutable y su suma SHA-256 quedan en dist. El mod de prueba queda en build/horizon/midnight_demo.hmod. Se puede ejecutar el panel de forma independiente con el siguiente comando.
+
+    java -jar dist/MiEx-Horizon-Beta-0.1.jar --horizon-mods build/horizon/midnight_demo.hmod
+
+## Créditos y descripción original de MiEx
+
+La documentación original de MiEx se conserva a continuación. Sus enlaces de soporte y sus versiones corresponden al proyecto original.
+
 ![Header image](https://bramstout.nl/content/miex_main_artwork_logo.jpg)
 MiEx is a modern Minecraft and Hytale World Exporter written in Java, originally created for use by Bram Stout Productions to help create sets for animations. It has also been used for animations in Minecraft Live and Element Animation videos. MiEx exports out worlds into USD (Universal Scene Description).
 
