@@ -1,7 +1,7 @@
 name: MiEx Horizon beta
 on:
   push:
-    branches: [develop, 'feature/**', 'fix/**']
+    branches: [develop, 'feature/**', 'fix/**', 'release/v0.1.0-beta']
     tags: ['v0.1.0-beta']
   pull_request:
     branches: [develop, main]
@@ -38,7 +38,11 @@ jobs:
           retention-days: 14
 
   prerelease:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0-beta' && github.repository != 'BramStoutProductions/MiEx'
+    if: >-
+      github.event_name == 'push' && github.repository == 'Ignncc/MiEx-Horizon-Edition' &&
+      (github.ref == 'refs/tags/v0.1.0-beta' ||
+      (github.ref == 'refs/heads/release/v0.1.0-beta' && github.event.created == true &&
+      github.actor == github.repository_owner))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -54,6 +58,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           (cd dist && sha256sum --check MiEx-Horizon-Beta-0.1.jar.sha256)
-          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --latest=false \
+          tag=v0.1.0-beta
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            develop=$(gh api "repos/$GH_REPO/git/ref/heads/develop" --jq .object.sha)
+            test "$develop" = "$GITHUB_SHA" || { echo "Release branch must match develop"; exit 1; }
+            target=(--target "$GITHUB_SHA")
+          else
+            target=(--verify-tag)
+          fi
+          gh release create "$tag" "${target[@]}" --prerelease --latest=false \
             --title "MiEx – Horizon Edition · Beta 0.1" --notes-file docs/beta-0.1.md \
             dist/MiEx-Horizon-Beta-0.1.jar dist/MiEx-Horizon-Beta-0.1.jar.sha256 build/horizon/midnight_demo.hmod

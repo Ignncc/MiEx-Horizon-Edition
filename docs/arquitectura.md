@@ -53,7 +53,7 @@ El JAR y la suma se copian a dist después de las pruebas sin pantalla. La inter
 
 La rama develop integra cambios revisados. main se reserva para versiones estables aprobadas. Usar feature/ y fix/ para cambios acotados. Revisar las nuevas versiones de upstream en ramas independientes. No hay fusiones automáticas. La rama de modelos y la de materiales se crearán cuando comience ese trabajo.
 
-El flujo .github/workflows/horizon-beta.yml compila en Ubuntu y ejecuta una prueba de ventana con Xvfb. La compilación usa permiso de lectura y guarda artefactos 14 días. La publicación requiere que se suba expresamente la etiqueta v0.1.0-beta en el fork. Solo ese trabajo recibe escritura de contenidos y usa el token efímero de GitHub. La ejecución manual produce un artefacto de prueba. No publica versiones estables. El fork debe tener habilitadas las Actions y permitir esos permisos.
+El flujo .github/workflows/horizon-beta.yml compila en Ubuntu y ejecuta una prueba de ventana con Xvfb. La compilación usa permiso de lectura y guarda artefactos 14 días. La publicación se activa al subir la etiqueta v0.1.0-beta en el fork, o cuando el propietario crea la rama release/v0.1.0-beta exactamente en la punta de develop. En el segundo caso, el flujo crea la etiqueta en el commit verificado. Las actualizaciones posteriores de esa rama no publican otra versión. Solo ese trabajo recibe escritura de contenidos y usa el token efímero de GitHub. La ejecución manual produce un artefacto de prueba. No publica versiones estables. El fork debe tener habilitadas las Actions y permitir esos permisos.
 
 ## Evidencia local
 
@@ -72,4 +72,4 @@ La prueba externa de región se puede repetir con la muestra enlazada mediante e
 
     java -cp dist/MiEx-Horizon-Beta-0.1.jar tests/AnvilFixtureTest.java RUTA_AL_ARCHIVO_MCA
 
-Los resultados locales no certifican la ejecución remota en Actions, el uso dentro de Horizon ni la importación de geometrías en Blender.
+La compilación de develop en Actions produjo el mismo SHA-256 del JAR que dos compilaciones locales. Faltan pruebas dentro de Horizon y de importación de geometrías en Blender.
