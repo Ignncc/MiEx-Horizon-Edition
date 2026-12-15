@@ -44,6 +44,8 @@ import javax.swing.UnsupportedLookAndFeelException;
 import nl.bramstout.mcworldexporter.commands.CommandSystem;
 import nl.bramstout.mcworldexporter.export.GeneratedTextures;
 import nl.bramstout.mcworldexporter.export.Noise;
+import nl.bramstout.mcworldexporter.horizon.HorizonCli;
+import nl.bramstout.mcworldexporter.horizon.HorizonWorld;
 import nl.bramstout.mcworldexporter.launcher.Launcher;
 import nl.bramstout.mcworldexporter.launcher.LauncherRegistry;
 import nl.bramstout.mcworldexporter.launcher.MinecraftSave;
@@ -170,6 +172,14 @@ public class MCWorldExporter {
 	}
 	
 	public void setWorld(File worldFolder, String name, Launcher launcher) {
+		if (worldFolder != null) {
+			String reason = HorizonWorld.unsupported(worldFolder.toPath());
+			if (reason != null) {
+				if (cliMode) System.err.println(reason);
+				else SwingUtilities.invokeLater(() -> Popups.showMessageDialog(ui, reason, "Horizon", Popups.ERROR_MESSAGE));
+				return;
+			}
+		}
 		MCWorldExporter.getApp().getUI().getEntityDialog().noDefaultSelection = false;
 		worldMutex.acquireWrite();
 		
@@ -545,6 +555,11 @@ public class MCWorldExporter {
 	
 	
 	public static void main(String[] args) {
+		int horizonStatus = HorizonCli.run(args);
+		if (horizonStatus >= 0) {
+			if (horizonStatus != 0) System.exit(horizonStatus);
+			return;
+		}
 		
 		/*{
 			BufferedImage cornerAtlas = Occlusion.generateEdgeNormalMapAtlas(1);
