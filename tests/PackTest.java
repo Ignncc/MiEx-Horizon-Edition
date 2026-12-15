@@ -58,6 +58,10 @@ public final class PackTest {
         reject(root,modified(demo,model,"{\"parent\":\"midnight_demo:../outside\"}"));
         reject(root,modified(demo,model,"{\"textures\":{\"all\":\"#all\"}}"));
         reject(root,modified(demo,model,"["));
+        reject(root,modified(demo,model,"{\"parent\":[\"../outside\"]}"));
+        String state = "assets/midnight_demo/blockstates/lamp.json";
+        reject(root,modified(demo,state,"{\"variants\":{}}"));
+        reject(root,modified(demo,state,"{\"multipart\":[{\"apply\":{\"model\":[\"../outside\"]}}]}"));
         reject(root,modified(demo,model,"{\"textures\":{\"all\":\"midnight_demo:block/con\"}}"));
         Files.writeString(pack.resolve(model),"edited");
         reject(root,mod);

@@ -97,22 +97,22 @@ final class HorizonPack implements HmodScanner.AssetSink {
         } else {
             var json = JsonParser.parseString(new String(data, StandardCharsets.UTF_8)).getAsJsonObject();
             if (kind == STATE) {
-                if (!json.has("variants") && !json.has("multipart"))
-                    throw new IOException(id + ": unsupported blockstate");
+                validateState(id, json);
                 states++;
             }
-            validateReferences(json);
             if (kind == MODEL) {
                 if (json.has("parent")) {
-                    String parent = json.get("parent").getAsString();
+                    String parent = reference(id, json.get("parent"));
                     parents.put(id, parent.contains(":") ? parent : "minecraft:" + parent);
                 }
                 if (json.has("textures")) {
                     var aliases = new HashMap<String,String>();
                     for (var e : json.getAsJsonObject("textures").entrySet()) {
-                        String target = e.getValue().getAsString();
-                        safeId(target);
-                        if (target.startsWith("#")) aliases.put("#" + e.getKey(), target);
+                        JsonElement value = e.getValue();
+                        if (value.isJsonObject()) value = value.getAsJsonObject().get("sprite");
+                        String target = reference(id, value);
+                        String key = e.getKey().startsWith("#") ? e.getKey() : "#" + e.getKey();
+                        if (target.startsWith("#")) aliases.put(key, target);
                     }
                     checkChains(aliases);
                 }
@@ -131,15 +131,34 @@ final class HorizonPack implements HmodScanner.AssetSink {
                 throw new IOException("Unsafe resource reference: " + id);
     }
 
-    private static void validateReferences(JsonElement value) throws IOException {
-        if (value.isJsonArray()) {
-            for (var child : value.getAsJsonArray()) validateReferences(child);
-        } else if (value.isJsonObject()) {
-            for (var entry : value.getAsJsonObject().entrySet()) {
-                if (Set.of("model","parent","texture").contains(entry.getKey()) && entry.getValue().isJsonPrimitive())
-                    safeId(entry.getValue().getAsString());
-                validateReferences(entry.getValue());
+    private static String reference(String id, JsonElement value) throws IOException {
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString())
+            throw new IOException(id + ": expected a resource reference string");
+        String name = value.getAsString();
+        safeId(name);
+        return name;
+    }
+
+    private static void validateState(String id, JsonObject state) throws IOException {
+        if (state.has("variants") && state.get("variants").isJsonObject() && state.getAsJsonObject("variants").size()>0) {
+            for (var variant : state.getAsJsonObject("variants").entrySet()) validateChoice(id, variant.getValue());
+        } else if (!state.has("variants") && state.has("multipart") && state.get("multipart").isJsonArray()
+                && !state.getAsJsonArray("multipart").isEmpty()) {
+            for (var part : state.getAsJsonArray("multipart")) {
+                if (!part.isJsonObject()) throw new IOException(id + ": invalid multipart entry");
+                validateChoice(id, part.getAsJsonObject().get("apply"));
             }
+        } else throw new IOException(id + ": unsupported or empty blockstate");
+        if (state.has("animation")) reference(id, state.get("animation"));
+    }
+
+    private static void validateChoice(String id, JsonElement choice) throws IOException {
+        if (choice == null || choice.isJsonArray() && choice.getAsJsonArray().isEmpty())
+            throw new IOException(id + ": missing model choice");
+        Iterable<JsonElement> models = choice.isJsonArray() ? choice.getAsJsonArray() : List.of(choice);
+        for (var model : models) {
+            if (!model.isJsonObject()) throw new IOException(id + ": invalid model choice");
+            reference(id, model.getAsJsonObject().get("model"));
         }
     }
 

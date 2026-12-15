@@ -38,11 +38,16 @@ jobs:
         if: startsWith(github.ref, 'refs/heads/fix/') || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/tags/')
         run: |
           archive=blender-5.0.1-linux-x64.tar.xz
-          url=https://download.blender.org/release/Blender5.0
           (
             cd "$RUNNER_TEMP"
-            curl --retry 3 -fsSLO "$url/blender-5.0.1.sha256"
-            curl --retry 3 -fsSLO "$url/$archive"
+            fetch_blender() {
+              for path in mirror.blender.org/release mirrors.dotsrc.org/blender/release ftp.halifax.rwth-aachen.de/blender/release; do
+                if curl --max-time 120 --retry 1 -fsSL "https://$path/Blender5.0/$1" -o "$1"; then return 0; fi
+              done
+              return 1
+            }
+            fetch_blender blender-5.0.1.sha256
+            fetch_blender "$archive"
             grep -F "$archive" blender-5.0.1.sha256 | sha256sum --check -
             sha256sum "$archive"
             tar -xf "$archive"
