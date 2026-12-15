@@ -33,6 +33,7 @@ package nl.bramstout.mcworldexporter.ui;
 
 import java.awt.AWTEvent;
 import java.awt.Color;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -1148,7 +1149,7 @@ public class ToolBar extends JPanel {
 	public void paint(Graphics g) {
 		super.paint(g);
 		if(isHoveringOverAbout)
-			g.setColor(new Color(0.05f, 0.15f, 0.85f));
+			g.setColor(HorizonTheme.color(HorizonTheme.LIGHT, new Color(0.05f, 0.15f, 0.85f)));
 		else
 			g.setColor(getForeground());
 		g.setFont(g.getFont().deriveFont(g.getFont().getSize2D() * 1.15f));

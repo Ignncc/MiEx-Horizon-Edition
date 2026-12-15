@@ -38,8 +38,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 
 import nl.bramstout.mcworldexporter.commands.CommandSystem;
 import nl.bramstout.mcworldexporter.export.GeneratedTextures;
@@ -555,6 +554,19 @@ public class MCWorldExporter {
 	
 	
 	public static void main(String[] args) {
+		if (args.length > 0 && args[0].equals("--horizon-mods")) {
+			SwingUtilities.invokeLater(() -> {
+				HorizonTheme.start();
+				var dialog = nl.bramstout.mcworldexporter.horizon.ModPanel.dialog(null);
+				dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+				dialog.setVisible(true);
+				if (args.length > 1) {
+					var panel = (nl.bramstout.mcworldexporter.horizon.ModPanel)dialog.getContentPane();
+					panel.importFiles(Arrays.stream(args).skip(1).map(java.nio.file.Path::of).toList());
+				}
+			});
+			return;
+		}
 		int horizonStatus = HorizonCli.run(args);
 		if (horizonStatus >= 0) {
 			if (horizonStatus != 0) System.exit(horizonStatus);
@@ -762,14 +774,8 @@ public class MCWorldExporter {
 		System.setOut(new Logger(System.out, false));
 		System.setErr(new Logger(System.err, true));
 		
-		try {
-			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-			
-		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
-				| UnsupportedLookAndFeelException e) {
-			e.printStackTrace();
-		}
-		
+		HorizonTheme.start();
+
 		// Only support 64 bit Java
 		String archModel = System.getProperty("sun.arch.data.model");
 		if(!archModel.contains("64")) {

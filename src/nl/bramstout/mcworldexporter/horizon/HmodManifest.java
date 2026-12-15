@@ -15,7 +15,7 @@ record HmodManifest(String id, String name, String version, String api, Set<Stri
         while (in.more()) {
             if (in.at('[')) break; // All remaining fields belong to tables.
             int start = in.i;
-            while (in.i < source.length() && Character.isLetterOrDigit(source.charAt(in.i))
+            while ((in.i < source.length() && Character.isLetterOrDigit(source.charAt(in.i)))
                     || in.at('_') || in.at('-')) in.i++;
             String key = source.substring(start, in.i);
             in.space();

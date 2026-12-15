@@ -32,6 +32,7 @@
 package nl.bramstout.mcworldexporter.ui;
 
 import java.awt.Color;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dialog;
@@ -64,13 +65,13 @@ public class AboutDialog extends JDialog {
 		root.setBorder(new EmptyBorder(8, 8, 8, 8));
 		add(root);
 		
-		JLabel versionLabel = new JLabel("MiEx " + ReleaseChecker.CURRENT_VERSION);
+		JLabel versionLabel = new JLabel("Horizon Edition 0.1 beta   /   Unofficial build of MiEx " + ReleaseChecker.CURRENT_VERSION);
 		versionLabel.setAlignmentX(0.5f);
 		versionLabel.setBorder(new EmptyBorder(0, 0, 8, 0));
 		root.add(versionLabel);
 		
 		JLabel wikiLabel = new JLabel("For help on how to use MiEx, visit the Wiki");
-		wikiLabel.setForeground(new Color(0f, 0.1f, 0.35f));
+		wikiLabel.setForeground(HorizonTheme.color(HorizonTheme.LIGHT, new Color(0f, 0.1f, 0.35f)));
 		wikiLabel.setAlignmentX(0.5f);
 		wikiLabel.setBorder(new EmptyBorder(0, 0, 8, 0));
 		wikiLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -87,12 +88,12 @@ public class AboutDialog extends JDialog {
 		 
 		    @Override
 		    public void mouseEntered(MouseEvent e) {
-		    	wikiLabel.setForeground(new Color(0f, 0.2f, 0.66f));
+				wikiLabel.setForeground(HorizonTheme.color(HorizonTheme.TEXT, new Color(0f, 0.2f, 0.66f)));
 		    }
 		 
 		    @Override
 		    public void mouseExited(MouseEvent e) {
-		    	wikiLabel.setForeground(new Color(0f, 0.1f, 0.35f));
+				wikiLabel.setForeground(HorizonTheme.color(HorizonTheme.LIGHT, new Color(0f, 0.1f, 0.35f)));
 		    }
 		});
 		root.add(wikiLabel);

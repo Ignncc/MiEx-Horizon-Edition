@@ -33,6 +33,7 @@ package nl.bramstout.mcworldexporter.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.Dimension;
@@ -185,10 +186,10 @@ public class WorldBrowser extends JDialog {
 		
 		for(Tab tab2 : tabs) {
 			tab2.setBackground(getBackground());
-			tab2.label.setForeground(new Color(64, 64, 64));
+			tab2.label.setForeground(HorizonTheme.color(HorizonTheme.MUTED, new Color(64, 64, 64)));
 		}
 		tab.setBackground(getBackground().brighter());
-		tab.label.setForeground(new Color(0, 0, 0));
+		tab.label.setForeground(HorizonTheme.color(HorizonTheme.TEXT, new Color(0, 0, 0)));
 		
 		savesPanel.removeAll();
 		for(MinecraftSave save : tab.launcher.getSaves()) {
@@ -298,7 +299,7 @@ public class WorldBrowser extends JDialog {
 			JLabel label = new JLabel("Browse");
 			label.setFont(new Font(getFont().getName(), Font.BOLD, 14));
 			label.setHorizontalAlignment(SwingConstants.CENTER);
-			label.setForeground(new Color(64, 64, 64));
+			label.setForeground(HorizonTheme.color(HorizonTheme.MUTED, new Color(64, 64, 64)));
 			
 			add(label, BorderLayout.CENTER);
 			

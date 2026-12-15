@@ -25,6 +25,8 @@ public final class HmodScanner {
     private long budget = 96L * MIB;
     private int tokens;
     private HmodManifest meta;
+    private Hmod.Preview preview;
+    private int previewAttempts;
 
     private HmodScanner() {}
     public static Hmod scan(Path file) throws IOException {
@@ -77,7 +79,11 @@ public final class HmodScanner {
                 suffix.length() - (kind == TEXTURE ? 4 : 5));
             if (!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) { warn(path + ": invalid identifier"); continue; }
             try {
-                if (kind == TEXTURE) checkPng(bytes(zip, entry, 8*MIB));
+                if (kind == TEXTURE) {
+                    byte[] data = bytes(zip, entry, 8*MIB);
+                    checkPng(data);
+                    if (preview == null && previewAttempts++ < 8) preview = thumbnail(id, data);
+                }
                 else {
                     String json = utf8(bytes(zip,entry,2*MIB));
                     try (JsonReader reader = new JsonReader(new StringReader(json))) {
@@ -105,7 +111,7 @@ public final class HmodScanner {
         checkReferences(textures, TEXTURE);
         index.replaceAll((k,v) -> Collections.unmodifiableSet(v));
         return new Hmod(file, meta.id(), meta.name(), meta.version(), meta.api(), meta.namespaces(),
-                        Collections.unmodifiableMap(index), List.copyOf(warnings));
+                        Collections.unmodifiableMap(index), List.copyOf(warnings), preview);
     }
 
     private static void checkPath(String name) throws IOException {
@@ -168,6 +174,41 @@ public final class HmodScanner {
             if (type == 0x49454e44 && length == 0 && image && !b.hasRemaining()) return;
         }
         throw new IOException("incomplete PNG");
+    }
+
+    // Decode one small preview in memory. Drop ancillary text, profiles and other metadata.
+    private static Hmod.Preview thumbnail(String id, byte[] data) {
+        var b = ByteBuffer.wrap(data);
+        if (data.length > 512*1024 || b.getInt(16)>512 || b.getInt(20)>512) return null;
+        var clean = new ByteArrayOutputStream();
+        clean.write(data,0,8);
+        b.position(8);
+        while (b.hasRemaining()) {
+            int offset=b.position(), length=b.getInt(), type=b.getInt();
+            if (type==0x49484452 && offset!=8) return null;
+            if (type==0x49484452 || type==0x504c5445 || type==0x74524e53 || type==0x49444154 || type==0x49454e44)
+                clean.write(data,offset,length+12);
+            b.position(offset+length+12);
+        }
+        try (var in = new javax.imageio.stream.MemoryCacheImageInputStream(new ByteArrayInputStream(clean.toByteArray()))) {
+            var readers = javax.imageio.ImageIO.getImageReadersByFormatName("png");
+            if (!readers.hasNext()) return null;
+            var reader = readers.next();
+            try {
+                reader.setInput(in,true,true);
+                var raw=reader.read(0);
+                var mini=new java.awt.image.BufferedImage(72,72,java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                var g=mini.createGraphics();
+                try {
+                    g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                            java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+                    double scale=72.0/Math.max(raw.getWidth(),raw.getHeight());
+                    int w=Math.max(1,(int)(raw.getWidth()*scale)), h=Math.max(1,(int)(raw.getHeight()*scale));
+                    g.drawImage(raw,(72-w)/2,(72-h)/2,w,h,null);
+                } finally { g.dispose(); }
+                return new Hmod.Preview(id,mini);
+            } finally { reader.dispose(); }
+        } catch (IOException | RuntimeException ignored) { return null; }
     }
 
     private static final class Fields {

@@ -33,6 +33,7 @@ package nl.bramstout.mcworldexporter.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.event.ActionEvent;
@@ -62,11 +63,11 @@ public class ReleasePanel extends JPanel{
 	
 	public ReleasePanel() {
 		super();
-		setBackground(new Color(220, 210, 180));
+		setBackground(HorizonTheme.color(HorizonTheme.SELECT, new Color(220, 210, 180)));
 		setLayout(new BorderLayout());
 		setCursor(new Cursor(Cursor.HAND_CURSOR));
 		
-		label = new JLabel("New release is available: " + ReleaseChecker.LATEST_VERSION);
+		label = new JLabel("Original MiEx update available: " + ReleaseChecker.LATEST_VERSION);
 		label.setBorder(new EmptyBorder(0, 8, 0, 0));
 		add(label, BorderLayout.CENTER);
 		

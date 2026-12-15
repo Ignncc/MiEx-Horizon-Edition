@@ -33,6 +33,7 @@ package nl.bramstout.mcworldexporter.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dialog;
@@ -359,7 +360,7 @@ public class BuiltInFilesDialog extends JDialog implements ComponentListener{
 		public void mousePressed(MouseEvent e) {
 			parent.listener.selectionChanged(builtInFile);
 			if(parent.parent.deltaViewer.getCurrentFile() == builtInFile) {
-				setBackground(new Color(0.75f, 0.85f, 1.0f));
+				setBackground(HorizonTheme.color(HorizonTheme.SELECT, new Color(0.75f, 0.85f, 1.0f)));
 			}else {
 				setBackground(parent.getBackground());
 			}
@@ -749,9 +750,9 @@ public class BuiltInFilesDialog extends JDialog implements ComponentListener{
 			setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
 			
 			if(change == LineChange.ADDED) {
-				setBackground(new Color(0.5f, 1.0f, 0.5f));
+				setBackground(HorizonTheme.color(new Color(0x205545), new Color(0.5f, 1.0f, 0.5f)));
 			}else if(change == LineChange.REMOVED) {
-				setBackground(new Color(1.0f, 0.5f, 0.5f));
+				setBackground(HorizonTheme.color(new Color(0x693546), new Color(1.0f, 0.5f, 0.5f)));
 			}
 			
 			setFont(new Font(Font.MONOSPACED, Font.PLAIN, getFont().getSize()));

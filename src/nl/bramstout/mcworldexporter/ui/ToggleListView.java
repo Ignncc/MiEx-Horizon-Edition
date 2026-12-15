@@ -32,6 +32,7 @@
 package nl.bramstout.mcworldexporter.ui;
 
 import java.awt.Color;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -200,7 +201,7 @@ public class ToggleListView extends JPanel{
 		
 		Rectangle clipBounds = g2.getClipBounds();
 		
-		g2.setBackground(new Color(230, 230, 230));
+		g2.setBackground(HorizonTheme.color(HorizonTheme.FIELD, new Color(230, 230, 230)));
 		g2.clearRect(clipBounds.x, clipBounds.y, clipBounds.width, clipBounds.height);
 		
 		int minItemIndex = clipBounds.y / itemHeight;
@@ -215,15 +216,15 @@ public class ToggleListView extends JPanel{
 			Entry<String, Boolean> item = items.get(i);
 			
 			if(item.getValue().booleanValue()) {
-				g2.setColor(new Color(128, 196, 255));
+				g2.setColor(HorizonTheme.color(HorizonTheme.SELECT, new Color(128, 196, 255)));
 				g2.fillRect(0, i * itemHeight, getWidth(), itemHeight);
 			}
 			
-			g2.setColor(Color.BLACK);
+			g2.setColor(HorizonTheme.color(HorizonTheme.TEXT, Color.BLACK));
 			g2.drawString(item.getKey(), 16, i * itemHeight + itemHeight / 2 + fontHeightOffset);
 		}
 		
-		g2.setColor(new Color(0, 0, 0));
+		g2.setColor(HorizonTheme.color(HorizonTheme.EDGE, new Color(0, 0, 0)));
 	}
 	
 	@Override

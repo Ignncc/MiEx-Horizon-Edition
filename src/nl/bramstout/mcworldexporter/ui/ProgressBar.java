@@ -33,6 +33,7 @@ package nl.bramstout.mcworldexporter.ui;
 
 import java.awt.AWTEvent;
 import java.awt.Color;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -113,10 +114,10 @@ public class ProgressBar extends JPanel {
 	@Override
 	protected void paintComponent(Graphics g) {
 		super.paintComponent(g);
-		g.setColor(new Color(64, 96, 255));
+		g.setColor(HorizonTheme.color(HorizonTheme.ACCENT, new Color(64, 96, 255)));
 		g.fillRect(0, 0, (int) (progress * getWidth()), getHeight());
 		g.setFont(getFont().deriveFont(10));
-		g.setColor(Color.BLACK);
+		g.setColor(HorizonTheme.color(HorizonTheme.TEXT, Color.BLACK));
 		g.drawString(text.isEmpty() ? tooltip : text, 7, 11);
 	}
 	

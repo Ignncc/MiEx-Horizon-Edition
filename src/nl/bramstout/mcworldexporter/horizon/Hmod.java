@@ -5,7 +5,8 @@ import java.util.*;
 
 /** A static inventory. No live game classes, archive handles or decoded textures are retained. */
 public record Hmod(Path file, String id, String name, String version, String api,
-                   Set<String> namespaces, Map<Kind,Set<String>> resources, List<String> warnings) {
+                   Set<String> namespaces, Map<Kind,Set<String>> resources, List<String> warnings, Preview preview) {
+    public record Preview(String id, java.awt.image.BufferedImage image) {}
     public enum Kind {
         BLOCK("Blocks"), STATE("Blockstates"), MODEL("Models"), TEXTURE("Textures"),
         ENTITY("Entities"), ITEM("Items"), ITEM_MODEL("Item models");

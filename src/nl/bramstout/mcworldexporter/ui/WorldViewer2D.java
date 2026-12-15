@@ -33,6 +33,7 @@ package nl.bramstout.mcworldexporter.ui;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import nl.bramstout.mcworldexporter.horizon.HorizonTheme;
 import java.awt.Cursor;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -176,7 +177,7 @@ public class WorldViewer2D extends JPanel implements MouseListener, MouseMotionL
 		((Graphics2D) g).setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_DEFAULT);
 
 		// Put in background colour
-		g.setColor(new Color(32, 32, 32));
+		g.setColor(HorizonTheme.color(HorizonTheme.BACK, new Color(32, 32, 32)));
 		g.fillRect(g.getClipBounds().x, g.getClipBounds().y, g.getClipBounds().width, g.getClipBounds().height);
 		
 		// If there is no world, skip
