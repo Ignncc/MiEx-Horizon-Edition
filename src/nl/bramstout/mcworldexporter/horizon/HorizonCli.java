@@ -7,7 +7,7 @@ import java.util.*;
 /** Offline checks run before MiEx initializes networking, Swing or any world. */
 public final class HorizonCli {
     private HorizonCli() {}
-    public static final String VERSION = "MiEx – Horizon Edition 0.1.0-beta";
+    public static final String VERSION = "MiEx – Horizon Edition 0.1.1-beta";
     public static int run(String[] args) {
         if (args.length==0) return -1;
         if (args[0].equals("--horizon-version")) { System.out.println(VERSION); return 0; }

@@ -1,5 +1,7 @@
 package nl.bramstout.mcworldexporter.horizon;
 
+import nl.bramstout.mcworldexporter.parallel.BackgroundThread;
+import nl.bramstout.mcworldexporter.ui.MainWindow;
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.event.*;
@@ -29,6 +31,8 @@ public final class ModPanel extends JPanel {
     private final JLabel preview = new JLabel("",SwingConstants.CENTER);
     private final JLabel summary = new JLabel("No mods loaded");
     private final List<String> messages = new ArrayList<>();
+    private final JButton apply = button("Disable Horizon packs");
+    private final MainWindow main;
     private boolean scanning;
     private List<String> conflicts = List.of();
 
@@ -47,8 +51,11 @@ public final class ModPanel extends JPanel {
         return b;
     }
 
-    public ModPanel() {
+    public ModPanel() { this(null); }
+
+    private ModPanel(MainWindow main) {
         super(new BorderLayout(0,12));
+        this.main = main;
         setBorder(new EmptyBorder(18,20,16,20));
         setPreferredSize(new Dimension(920,575));
         JPanel head = new JPanel(new BorderLayout(8,8));
@@ -56,10 +63,13 @@ public final class ModPanel extends JPanel {
         title.setFont(title.getFont().deriveFont(Font.BOLD,21f));
         head.add(title,BorderLayout.WEST);
         var actions = new JPanel(new FlowLayout(FlowLayout.RIGHT,6,0));
-        add.putClientProperty("horizon.primary",Boolean.TRUE);
+        (main == null ? add : apply).putClientProperty("horizon.primary",Boolean.TRUE);
         actions.add(check); actions.add(reload); actions.add(remove); actions.add(add);
         head.add(actions,BorderLayout.EAST);
-        head.add(new JLabel("Static inventory only. Enabled mods are compared with level.dat. Horizon export is not available in this beta."),BorderLayout.SOUTH);
+        head.add(new JLabel(main == null
+                ? "Static inventory. Open the main MiEx window to apply block resources."
+                : "After changing the list, click Apply to MiEx. Only static blockstates, models and PNGs are loaded."),
+                BorderLayout.SOUTH);
         add(head,BorderLayout.NORTH);
 
         table.setRowHeight(32);
@@ -109,7 +119,14 @@ public final class ModPanel extends JPanel {
         add(split,BorderLayout.CENTER);
         var foot = new JPanel(new BorderLayout(10,0));
         foot.add(status, BorderLayout.CENTER);
-        busy.setVisible(false); foot.add(busy,BorderLayout.EAST);
+        busy.setVisible(false);
+        var controls = new JPanel(new FlowLayout(FlowLayout.RIGHT,6,0));
+        controls.add(busy);
+        if (main != null) {
+            controls.add(apply);
+            apply.addActionListener(e -> applySelection());
+        }
+        foot.add(controls,BorderLayout.EAST);
         add(foot,BorderLayout.SOUTH);
         var drop = new TransferHandler() {
             public boolean canImport(TransferSupport s) {
@@ -153,9 +170,10 @@ public final class ModPanel extends JPanel {
     }
 
     public static JDialog dialog(JFrame owner) {
-        var d = new JDialog(owner,"Horizon Mods",false);
+        MainWindow main = owner instanceof MainWindow m ? m : null;
+        var d = new JDialog(owner,"Horizon Mods",main != null);
         d.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
-        d.setContentPane(new ModPanel());
+        d.setContentPane(new ModPanel(main));
         d.pack();
         var area = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         d.setSize(Math.min(area.width-18, d.getWidth()),Math.min(area.height-18,d.getHeight()));
@@ -212,6 +230,31 @@ public final class ModPanel extends JPanel {
             }
         }.execute();
     }
+    private void applySelection() {
+        if (table.isEditing()) table.getCellEditor().stopCellEditing();
+        if (scanning || !conflicts.isEmpty()) return;
+        var selected = active();
+        var dialog = (JDialog) SwingUtilities.getWindowAncestor(this);
+        dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+        messages.clear();
+        setBusy(true,"Applying block resources…");
+        BackgroundThread.runInBackground(() -> {
+            String result;
+            try {
+                result = HorizonPack.apply(selected);
+            } catch (Exception ex) {
+                result = "Apply failed: " + Objects.toString(ex.getMessage(), ex.toString());
+            }
+            String message = result;
+            SwingUtilities.invokeLater(() -> {
+                dialog.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
+                messages.add(message);
+                setBusy(false,"");
+                main.getResourcePackManager().syncWithResourcePacks();
+            });
+        });
+    }
+
     private void checkWorld(Path root) {
         List<Hmod> snapshot = active();
         setBusy(true,"Reading level.dat…");
@@ -246,6 +289,8 @@ public final class ModPanel extends JPanel {
         int n=table.getSelectedRow();
         preview.setVisible(false);
         preview.setIcon(null);
+        apply.setEnabled(!scanning && conflicts.isEmpty() && (rows.isEmpty() || rows.stream().anyMatch(r->r.mod!=null)));
+        apply.setText(active().isEmpty() ? "Disable Horizon packs" : "Apply to MiEx");
         reload.setEnabled(!scanning && !rows.isEmpty());
         remove.setEnabled(!scanning && n>=0);
         StringBuilder out = new StringBuilder();
@@ -285,7 +330,7 @@ public final class ModPanel extends JPanel {
             rows.stream().allMatch(r->r.mod!=null && r.mod.warnings().isEmpty()) ?
             HorizonTheme.SUCCESS : HorizonTheme.MUTED, UIManager.getColor("Label.foreground")));
         if (!scanning) status.setText(rows.isEmpty() ? "Drop .hmod files here or choose Import mods." :
-                active().size()+" of "+rows.size()+" enabled    ·    "+conflicts.size()+" conflicts    ·    Session only");
+                active().size()+" of "+rows.size()+" enabled    ·    "+conflicts.size()+" conflicts    ·    Session list");
     }
     private final class ModTable extends AbstractTableModel {
         private final String[] columns = {"Active","Mod","Version","Blocks","Models","Textures","Entities","Status"};

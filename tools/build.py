@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 OUT = Path("build/horizon")
 DIST = Path("dist")
-NAME = "MiEx-Horizon-Beta-0.1.jar"
+NAME = "MiEx-Horizon-Beta-0.1.1.jar"
 MAIN = "nl.bramstout.mcworldexporter.MCWorldExporter"
 LIBS = [Path("libs", name + ".jar") for name in
         ("gson-2.10.1", "leveldb-1.0.1-uber", "aircompressor", "bson")]
@@ -44,7 +44,7 @@ def package(dest):
             out.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
         put("META-INF/MANIFEST.MF", (
             f"Manifest-Version: 1.0\r\nMain-Class: {MAIN}\r\n"
-            "Implementation-Title: MiEx - Horizon Edition\r\nImplementation-Version: 0.1.0-beta\r\n\r\n"
+            "Implementation-Title: MiEx - Horizon Edition\r\nImplementation-Version: 0.1.1-beta\r\n\r\n"
         ).encode())
         put("META-INF/MiEx-LICENSE.txt", Path("LICENSE").read_bytes())
         for root in (OUT / "classes", Path("src")):
@@ -83,6 +83,8 @@ def main():
     compile_sources(Path("tests"), OUT / "tests", [jar])
     run("java", "-Xmx192m", "-Djava.awt.headless=true", "-Djava.util.prefs.userRoot=" + str(OUT.absolute() / "prefs"),
         "-cp", os.pathsep.join(map(str, [jar, OUT / "tests"])), "HorizonTest", OUT)
+    run("java", "-Xmx192m", "-Djava.awt.headless=true", "-cp", os.pathsep.join(map(str, [jar, OUT / "tests"])),
+        "nl.bramstout.mcworldexporter.horizon.PackTest", OUT)
     run("java", "-Djava.awt.headless=true", "-jar", jar, "--horizon-version")
     run("java", "-Djava.awt.headless=true", "-jar", jar, "--hmod-scan", OUT / "midnight_demo.hmod")
     digest = hashlib.sha256(jar.read_bytes()).hexdigest()

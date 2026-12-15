@@ -30,14 +30,14 @@ public final class AnvilFixtureTest {
                             sections++;
                             var palette=(NbtTagList)states.get("palette");
                             for (var x:palette.getData())
-                                names.add(((NbtTagString)((NbtTagCompound)x).get("Name")).getData());
+                                names.add(((NbtTagString)((NbtTagCompound)x).get("Name","id","")).getData());
                         }
                     } finally { root.free(); }
                 }
             }
         }
         if (chunks==0 || sections==0 || !names.contains("minecraft:air")) throw new AssertionError("Bad palette");
-        System.out.printf("Vanilla fixture: %d chunks, %d sections with block states, %d unique names%n",
+        System.out.printf("Anvil fixture: %d chunks, %d sections with block states, %d unique names%n",
             chunks,sections,names.size());
     }
 }

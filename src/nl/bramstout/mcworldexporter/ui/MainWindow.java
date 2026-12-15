@@ -189,7 +189,7 @@ public class MainWindow extends JFrame{
 		JPanel bar = new JPanel();
 		bar.setLayout(new BoxLayout(bar, BoxLayout.X_AXIS));
 		bar.setBorder(new EmptyBorder(7,12,5,12));
-		JLabel label = new JLabel("MiEx   /   Horizon Edition    ·    Beta 0.1");
+		JLabel label = new JLabel("MiEx   /   Horizon Edition    ·    Beta 0.1.1");
 		label.setFont(label.getFont().deriveFont(java.awt.Font.BOLD,13f));
 		bar.add(label);
 		bar.add(Box.createHorizontalStrut(24));
@@ -219,7 +219,7 @@ public class MainWindow extends JFrame{
 	}
 
 	public void setTitle(String title) {
-		title = "MiEx – Horizon Edition 0.1 beta | MiEx " + ReleaseChecker.CURRENT_VERSION + " | " + title;
+		title = "MiEx – Horizon Edition 0.1.1 beta | MiEx " + ReleaseChecker.CURRENT_VERSION + " | " + title;
 		if(MCWorldExporter.getApp().getLastExportFileOpened() != null) {
 			title += " | Loaded from " + MCWorldExporter.getApp().getLastExportFileOpened().getName();
 		}

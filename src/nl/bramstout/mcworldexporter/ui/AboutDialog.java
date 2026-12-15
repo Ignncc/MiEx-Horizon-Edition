@@ -65,7 +65,7 @@ public class AboutDialog extends JDialog {
 		root.setBorder(new EmptyBorder(8, 8, 8, 8));
 		add(root);
 		
-		JLabel versionLabel = new JLabel("Horizon Edition 0.1 beta   /   Unofficial build of MiEx " + ReleaseChecker.CURRENT_VERSION);
+		JLabel versionLabel = new JLabel("Horizon Edition 0.1.1 beta   /   Unofficial build of MiEx " + ReleaseChecker.CURRENT_VERSION);
 		versionLabel.setAlignmentX(0.5f);
 		versionLabel.setBorder(new EmptyBorder(0, 0, 8, 0));
 		root.add(versionLabel);

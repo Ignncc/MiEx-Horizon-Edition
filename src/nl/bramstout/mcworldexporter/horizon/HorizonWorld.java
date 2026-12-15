@@ -17,7 +17,7 @@ public final class HorizonWorld {
         if (Files.exists(folder.resolve(".chunk-convert-world")))
             return "Horizon reports an unfinished world conversion. This world was not opened.";
         if (Files.isRegularFile(folder.resolve("level.horizon.dat")))
-            return "Native Horizon storage detected (level.horizon.dat). Beta 0.1 cannot read native regions.";
+            return "Native Horizon storage detected (level.horizon.dat). Beta 0.1.1 cannot read native regions.";
         return null;
     }
 

@@ -12,7 +12,7 @@ import java.util.*;
 import java.util.zip.*;
 
 /**
- * Reads a bounded subset of a Horizon content package. All paths stay inside ZipFile.
+ * Reads a bounded subset of a Horizon content package. Only validated visual resources reach the optional sink.
  * A recognized file is not a guarantee that the game accepts the declaration.
  */
 public final class HmodScanner {
@@ -29,19 +29,27 @@ public final class HmodScanner {
     private int previewAttempts;
 
     private HmodScanner() {}
+    interface AssetSink {
+        void accept(Kind kind, String path, String id, byte[] data) throws IOException;
+    }
+
     public static Hmod scan(Path file) throws IOException {
+        return scan(file, null);
+    }
+
+    static Hmod scan(Path file, AssetSink sink) throws IOException {
         if (!file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".hmod"))
             throw new IOException("Select a .hmod file");
         if (!Files.isRegularFile(file) || Files.size(file) > 128L*MIB)
             throw new IOException("Missing file or archive larger than 128 MiB");
         try (ZipFile zip = new ZipFile(file.toFile(), StandardCharsets.UTF_8)) {
-            return new HmodScanner().inventory(file.toRealPath(), zip);
+            return new HmodScanner().inventory(file.toRealPath(), zip, sink);
         } catch (IllegalArgumentException ex) {
             throw new IOException("Malformed archive: " + ex.getMessage(), ex);
         }
     }
 
-    private Hmod inventory(Path file, ZipFile zip) throws IOException {
+    private Hmod inventory(Path file, ZipFile zip, AssetSink sink) throws IOException {
         if (zip.size() > 16000) throw new IOException("More than 16000 archive entries");
         Set<String> paths = new HashSet<>();
         List<ZipEntry> entries = new ArrayList<>();
@@ -78,14 +86,15 @@ public final class HmodScanner {
             String id = namespace + ":" + suffix.substring(suffix.indexOf('/', suffix.startsWith("horizon/") ? 8 : 0)+1,
                 suffix.length() - (kind == TEXTURE ? 4 : 5));
             if (!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) { warn(path + ": invalid identifier"); continue; }
+            byte[] data;
             try {
+                data = bytes(zip, entry, kind == TEXTURE ? 8*MIB : 2*MIB);
                 if (kind == TEXTURE) {
-                    byte[] data = bytes(zip, entry, 8*MIB);
                     checkPng(data);
-                    if (preview == null && previewAttempts++ < 8) preview = thumbnail(id, data);
+                    if (sink == null && preview == null && previewAttempts++ < 8) preview = thumbnail(id, data);
                 }
                 else {
-                    String json = utf8(bytes(zip,entry,2*MIB));
+                    String json = utf8(data);
                     try (JsonReader reader = new JsonReader(new StringReader(json))) {
                         tokens = 0;
                         if (reader.peek() != JsonToken.BEGIN_OBJECT) throw new IOException("expected a JSON object");
@@ -101,8 +110,13 @@ public final class HmodScanner {
                 }
                 index.computeIfAbsent(kind, k -> new TreeSet<>()).add(id);
             } catch (IOException | IllegalStateException | NumberFormatException ex) {
+                if (sink != null && (kind == STATE || kind == MODEL || kind == TEXTURE))
+                    throw new IOException(path + ": " + ex.getMessage(), ex);
                 warn(path + ": " + ex.getMessage());
+                continue;
             }
+            if (sink != null && (kind == STATE || kind == MODEL || kind == TEXTURE))
+                sink.accept(kind, path, id, data);
         }
         for (String id : index.getOrDefault(BLOCK, Set.of()))
             if (!invisible.contains(id) && !index.getOrDefault(STATE, Set.of()).contains(id))
