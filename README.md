@@ -1,14 +1,16 @@
 # MiEx – Horizon Edition
 
-Modificación no oficial de [MiEx, de Bram Stout Productions](https://github.com/BramStoutProductions/MiEx). Se conserva su licencia BSD de tres cláusulas. El código de esta edición parte de v2.0.0.experimental-34 y añade herramientas para analizar los mods .hmod de Horizon.
+Modificación no oficial de [MiEx, de Bram Stout Productions](https://github.com/BramStoutProductions/MiEx). Se conserva su licencia BSD de tres cláusulas. El código de esta edición parte de v2.0.0.experimental-34 y permite analizar mods .hmod y activar recursos estáticos de bloques de Horizon.
 
-## Beta 0.1
+## Beta 0.1.1
 
 Instala Java 21 de 64 bits con escritorio, guarda el JAR en una carpeta propia y ábrelo. La barra superior contiene Horizon Mods y el selector de tema. Midnight Blue está activado por defecto.
 
-**Esta beta todavía no exporta contenido personalizado de Horizon.** Permite comprobar los paquetes y compararlos con los metadatos de un mundo. Las capacidades de exportación originales de MiEx se mantienen en el código y requieren pruebas de regresión.
+En la ventana principal abre **Horizon Mods → Import mods**, selecciona el archivo .hmod y pulsa **Apply to MiEx**. Espera el mensaje **Active pack**. Abre una copia del mundo Anvil y vuelve a exportar el área a un USD nuevo. Se admiten estados, modelos Java y texturas PNG estáticos compatibles. Conserva la carpeta resources junto a MiEx para mantener las rutas de las texturas.
 
-- [Instalación, instrucciones para Windows y limitaciones](docs/beta-0.1.md)
+La prueba de integración utiliza los bloques lamp y tile de Midnight Demo. Falta comprobar mundos reales en Blender. Unique Materials, entidades de Horizon, registros dinámicos y regiones nativas siguen pendientes.
+
+- [Instalación, instrucciones para Windows y limitaciones](docs/beta-0.1.1.md)
 - [Funcionamiento interno, compilación, ramas y pruebas](docs/arquitectura.md)
 - [Historial de cambios](CHANGELOG.md)
 - [Licencia](LICENSE)
@@ -17,9 +19,9 @@ Para compilar desde el código se necesita JDK 21 y Python 3.9 o posterior. Ejec
 
     python3 tools/build.py
 
-El paquete ejecutable y su suma SHA-256 quedan en dist. El mod de prueba queda en build/horizon/midnight_demo.hmod. Se puede ejecutar el panel de forma independiente con el siguiente comando.
+El paquete ejecutable y su suma SHA-256 quedan en dist. El mod de prueba queda en build/horizon/midnight_demo.hmod. Para inspeccionar archivos sin activar recursos, abre el panel independiente con el siguiente comando.
 
-    java -jar dist/MiEx-Horizon-Beta-0.1.jar --horizon-mods build/horizon/midnight_demo.hmod
+    java -jar dist/MiEx-Horizon-Beta-0.1.1.jar --horizon-mods build/horizon/midnight_demo.hmod
 
 ## Créditos y descripción original de MiEx
 

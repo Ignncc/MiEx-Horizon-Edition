@@ -34,6 +34,20 @@ jobs:
           timeout 100s xvfb-run -a java -Xmx1024m -Djava.util.prefs.userRoot="$RUNNER_TEMP/prefs" \
             -cp "../../../dist/MiEx-Horizon-Beta-0.1.1.jar:../tests" \
             nl.bramstout.mcworldexporter.horizon.ExportTest ../midnight_demo.hmod
+      - name: Verify the exported scene in Blender 5.0.1
+        if: startsWith(github.ref, 'refs/heads/fix/') || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/tags/')
+        run: |
+          archive=blender-5.0.1-linux-x64.tar.xz
+          url=https://download.blender.org/release/Blender5.0
+          (
+            cd "$RUNNER_TEMP"
+            curl --retry 3 -fsSLO "$url/blender-5.0.1.sha256"
+            curl --retry 3 -fsSLO "$url/$archive"
+            grep -F "$archive" blender-5.0.1.sha256 | sha256sum --check -
+            sha256sum "$archive"
+            tar -xf "$archive"
+          )
+          "$RUNNER_TEMP/blender-5.0.1-linux-x64/blender" -b --factory-startup -t 2 --python-exit-code 1 --python tests/blender_demo.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: MiEx-Horizon-Beta-0.1.1
