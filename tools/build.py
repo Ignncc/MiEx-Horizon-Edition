@@ -4,6 +4,7 @@ import hashlib
 import os
 import shutil
 import subprocess
+import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,11 +79,12 @@ def main():
     compile_sources(Path("src"), OUT / "classes", LIBS)
     jar = OUT / NAME
     package(jar)
+    run(sys.executable, "tools/demo.py", OUT / "midnight_demo.hmod")
     compile_sources(Path("tests"), OUT / "tests", [jar])
     run("java", "-Xmx192m", "-Djava.awt.headless=true", "-Djava.util.prefs.userRoot=" + str(OUT.absolute() / "prefs"),
         "-cp", os.pathsep.join(map(str, [jar, OUT / "tests"])), "HorizonTest", OUT)
     run("java", "-Djava.awt.headless=true", "-jar", jar, "--horizon-version")
-    run("java", "-Djava.awt.headless=true", "-jar", jar, "--hmod-scan", OUT / "sample.hmod")
+    run("java", "-Djava.awt.headless=true", "-jar", jar, "--hmod-scan", OUT / "midnight_demo.hmod")
     digest = hashlib.sha256(jar.read_bytes()).hexdigest()
     shutil.copyfile(jar, DIST / NAME)
     (DIST / (NAME + ".sha256")).write_text(f"{digest}  {NAME}\n", encoding="ascii")

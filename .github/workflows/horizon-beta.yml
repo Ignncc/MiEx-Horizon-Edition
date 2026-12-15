@@ -33,6 +33,7 @@ jobs:
             dist/MiEx-Horizon-Beta-0.1.jar
             dist/MiEx-Horizon-Beta-0.1.jar.sha256
             docs/beta-0.1.md
+            build/horizon/midnight_demo.hmod
           if-no-files-found: error
           retention-days: 14
 
@@ -55,4 +56,4 @@ jobs:
           (cd dist && sha256sum --check MiEx-Horizon-Beta-0.1.jar.sha256)
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --latest=false \
             --title "MiEx – Horizon Edition · Beta 0.1" --notes-file docs/beta-0.1.md \
-            dist/MiEx-Horizon-Beta-0.1.jar dist/MiEx-Horizon-Beta-0.1.jar.sha256
+            dist/MiEx-Horizon-Beta-0.1.jar dist/MiEx-Horizon-Beta-0.1.jar.sha256 build/horizon/midnight_demo.hmod

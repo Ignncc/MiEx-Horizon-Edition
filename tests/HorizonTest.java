@@ -72,6 +72,9 @@ public final class HorizonTest {
 
     public static void main(String[] args) throws Exception {
         var root = Path.of(args[0]);
+        var demo = HmodScanner.scan(root.resolve("midnight_demo.hmod"));
+        check(demo.ids(BLOCK).equals(Set.of("midnight_demo:lamp","midnight_demo:tile")) &&
+              demo.count(MODEL)==2 && demo.count(TEXTURE)==1 && demo.warnings().isEmpty(), "two blocks share one texture");
         var header = "horizon-mod.toml";
         var png = new ByteArrayOutputStream();
         var img = new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB);
@@ -131,7 +134,7 @@ public final class HorizonTest {
         check(HorizonWorld.check(testWorld,List.of()).contains("Native Horizon"),"native world guard");
         Files.createFile(testWorld.resolve(".chunk-convert-world"));
         check(HorizonWorld.unsupported(testWorld).contains("unfinished"),"conversion guard");
-        paint(root,sample);
+        paint(root,root.resolve("midnight_demo.hmod"));
         System.out.println("Passed " + assertions + " assertions");
     }
 
@@ -170,7 +173,7 @@ public final class HorizonTest {
         SwingUtilities.invokeAndWait(()->{
             ModPanel p=panel.get();
             JTable table=find(p,JTable.class);
-            check(table.getValueAt(0,3).equals(1) && table.getValueAt(0,4).equals(1),"inventory displayed");
+            check(table.getValueAt(0,3).equals(2) && table.getValueAt(0,4).equals(2),"inventory displayed");
             table.setValueAt(false,0,0);
             check(table.getValueAt(0,7).equals("Disabled"),"toggle active");
             table.setValueAt(true,0,0);
